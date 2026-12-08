@@ -437,7 +437,7 @@ body{background:var(--bg);color:var(--t);font:14px/1.5 var(--ui)}
 body::before,.orb,.gate-orb1,.gate-orb2,.hdr::after,.ph-dots,.theme-row,.hdr .tags,#tutorialToggle,#tutorialPanel{display:none!important}
 button,input,select,textarea{font-family:var(--ui)}
 canvas{filter:grayscale(1)}
-.page{max-width:780px;margin:0 auto;padding:28px 16px 72px;gap:18px}
+.page{max-width:1100px;margin:0 auto;padding:28px 16px 72px;gap:18px}
 .hdr{display:block;background:none;border:0;border-bottom:1px solid var(--b);padding:0 0 16px}
 .hdr-l h1{font-size:22px;font-weight:600;letter-spacing:0;margin:0 0 4px}
 .hdr-l h1 .ac{color:var(--m);padding:0 .3em}
@@ -446,7 +446,11 @@ canvas{filter:grayscale(1)}
 .stat-card{display:flex;gap:6px;align-items:baseline;background:none;border:0;padding:0;text-align:left}
 .stat-v{font-size:14px;margin:0;color:var(--t)}
 .stat-l{font-size:12px;color:var(--m);letter-spacing:0}
-.main-grid{display:flex;flex-direction:column;gap:18px}
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.main-grid>*:nth-child(1){grid-column:1;grid-row:1/span 2}
+.main-grid>*:nth-child(2){grid-column:2;grid-row:1}
+.main-grid>*:nth-child(3){grid-column:2;grid-row:2}
+@media(max-width:860px){.main-grid{display:flex;flex-direction:column}}
 .main-grid>div{gap:18px}
 .panel{background:var(--s1);border:1px solid var(--b);overflow:visible}
 .ph{background:none;border-bottom:1px solid var(--b);padding:10px 14px}
@@ -792,7 +796,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--t);outline:0}
         <div class="pills" id="pills"></div>
       </div>
     </div>
-    <div class="panel">
+    
+  </div>
+
+  <div class="panel">
       <div class="ph"><div class="ph-dots"><span class="da"></span><span class="db"></span><span class="dc"></span></div><span class="ph-title">level_export.json</span></div>
       <div class="pb">
         <div class="code" id="codeBox">// Build a level to see JSON here</div>
@@ -838,7 +845,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--t);outline:0}
         </div>
       </div>
     </div>
-  </div>
 
   <div class="panel" style="display:flex;flex-direction:column;">
     <div class="ph">
@@ -1863,6 +1869,64 @@ function tuneInstr(p,m,key,vel){
  q.frequencyLimit=Math.min(p.frequencyLimit||30,Math.max(1,Math.floor(f*.8)));
  return q;
 }
+// ── Layered instrument recipes: extra sound nodes per pitch, all fired by the same trigger ──
+// v volume x, r freq ratio, n fixed Hz, w wave, a attack, s sustain, d release, p punch, c duty, l lowpass, h highpass
+const LAYER_RECIPES={
+ piano:[{v:.4,w:1,l:3800,s:.02,d:.5,p:1.2},{v:.3,r:2,w:2,s:.015,d:.3,p:1},{v:.18,w:3,n:2800,s:0,d:.03,p:6,h:1200,l:8000}],
+ epiano:[{v:.3,r:2,w:2,s:.03,d:.5,p:1},{v:.18,r:7,w:2,s:.005,d:.12,p:5},{v:.2,w:1,l:1800,s:.04,d:.5,p:.8}],
+ harpsichord:[{v:.4,r:2,w:0,c:.3,s:.01,d:.18,p:3},{v:.2,w:3,n:4200,s:0,d:.02,p:6,h:2000,l:10000}],
+ clavi:[{v:.4,w:1,l:4500,s:.01,d:.12,p:3},{v:.2,w:3,n:3000,s:0,d:.015,p:6,h:1500,l:7000}],
+ organ:[{v:.5,r:2,w:2},{v:.35,r:3,w:2},{v:.25,r:4,w:2},{v:.2,r:.5,w:2}],
+ church_organ:[{v:.5,r:2,w:2},{v:.4,r:.5,w:2},{v:.3,r:3,w:2},{v:.2,r:4,w:2}],
+ accordion:[{v:.5,w:1,r:1.006,l:6000},{v:.4,r:2,w:2},{v:.25,w:0,r:.5,c:.4}],
+ vibes:[{v:.4,r:4,w:2,s:.005,d:.5,p:2},{v:.2,r:10,w:2,s:.003,d:.2,p:3}],
+ marimba:[{v:.45,r:4,w:2,s:.005,d:.12,p:5},{v:.2,r:9.9,w:2,s:.003,d:.05,p:5},{v:.15,w:3,n:2500,s:0,d:.02,p:6,h:1000}],
+ bell:[{v:.45,r:2.76,w:2,s:.01,d:.9,p:3},{v:.3,r:5.4,w:2,s:.005,d:.5,p:3},{v:.2,r:8.93,w:2,s:.003,d:.3,p:3}],
+ harp:[{v:.35,r:2,w:2,s:.01,d:.5,p:2},{v:.25,w:1,l:3500,s:.01,d:.35,p:1.5},{v:.15,w:3,n:3000,s:0,d:.02,p:6,h:1500}],
+ nylon:[{v:.4,w:1,l:2400,s:.02,d:.3,p:2},{v:.2,r:2,w:2,s:.01,d:.2,p:2},{v:.25,r:.5,w:2,s:.01,d:.12,p:4}],
+ guitar:[{v:.45,w:1,l:3200,s:.03,d:.35,p:2},{v:.2,r:2,w:2,s:.01,d:.25,p:2},{v:.15,w:3,n:3000,s:0,d:.02,p:5,h:1200}],
+ guitar_muted:[{v:.35,w:0,c:.3,l:1800,s:0,d:.07,p:3},{v:.2,w:3,n:2000,s:0,d:.015,p:6,h:900,l:5000}],
+ guitar_dist:[{v:.5,w:0,c:.35,l:5200},{v:.3,r:2,w:1,l:4000},{v:.25,r:.5,w:0,l:1500}],
+ pizz:[{v:.35,w:1,l:2800,s:.01,d:.15,p:2},{v:.2,w:3,n:2600,s:0,d:.015,p:5,h:1200}],
+ bass:[{v:.6,w:2},{v:.2,r:2,w:0,c:.4,l:2200,s:.1,d:.15,p:1.5}],
+ bass_acoustic:[{v:.35,w:1,l:900,s:.12,d:.25,p:2},{v:.2,r:2,w:2,s:.05,d:.2,p:2},{v:.15,w:3,n:1500,s:0,d:.02,p:5,h:600,l:3000}],
+ bass_slap:[{v:.5,w:2},{v:.3,r:2,w:1,l:4200,s:.02,d:.1,p:4},{v:.2,w:3,n:3500,s:0,d:.015,p:6,h:2000}],
+ synth_bass:[{v:.6,w:2},{v:.4,w:0,c:.3,l:1400,r:1.004}],
+ timpani:[{v:.4,r:1.5,w:2,s:.01,d:.35,p:6},{v:.35,w:3,n:700,s:.01,d:.15,p:8,l:1800}],
+ strings:[{v:.5,w:1,r:1.004,l:4200,a:.2},{v:.5,w:1,r:.996,l:4200,a:.22},{v:.3,r:2,w:2,a:.25}],
+ violin:[{v:.6,w:1,r:1.005,l:4800},{v:.25,r:2,w:2},{v:.08,w:3,n:4500,h:2500,l:9000}],
+ cello:[{v:.6,w:1,r:.997,l:2600},{v:.3,r:2,w:2},{v:.1,w:3,n:2500,h:1200,l:5000}],
+ choir:[{v:.5,r:2,w:2},{v:.4,w:1,r:1.005,l:2200}],
+ pad:[{v:.5,w:1,r:1.006,l:2400},{v:.5,w:1,r:.994,l:2400},{v:.3,r:.5,w:2}],
+ hit:[{v:.5,w:0,c:.3,l:4500},{v:.3,w:3,n:1500,s:.02,d:.3,p:8,l:5000}],
+ trumpet:[{v:.5,w:0,c:.5,l:6500,r:1.004},{v:.25,r:2,w:2},{v:.12,w:3,n:4500,a:0,s:.03,d:.03,p:3,h:2000}],
+ trombone:[{v:.5,w:0,c:.5,l:3200,r:.997},{v:.2,r:2,w:2}],
+ tuba:[{v:.6,w:2},{v:.35,w:0,c:.5,l:1100,r:1.003}],
+ horn:[{v:.5,w:2},{v:.4,w:1,l:2400,r:1.004}],
+ brass:[{v:.5,w:0,c:.5,l:5200,r:1.004},{v:.3,r:2,w:2},{v:.1,w:3,n:4000,s:.03,d:.03,p:3,h:1800}],
+ sax:[{v:.5,w:0,c:.4,l:4200,r:1.004},{v:.25,r:2,w:2},{v:.1,w:3,n:3500,h:1500,l:8000}],
+ oboe:[{v:.5,w:1,l:4800,r:1.003},{v:.2,r:3,w:2},{v:.08,w:3,n:4000,h:2000}],
+ bassoon:[{v:.5,w:1,l:1700,r:1.003},{v:.25,r:2,w:2}],
+ clarinet:[{v:.3,r:3,w:2},{v:.1,w:3,n:3500,h:1800,l:8000}],
+ flute:[{v:.1,w:3,n:4500,h:2500,l:9000},{v:.2,r:2,w:2}],
+ recorder:[{v:.12,w:3,n:4000,h:2200,l:9000}],
+ ocarina:[{v:.08,w:3,n:3000,h:1500,l:7000}],
+ synth_lead:[{v:.5,w:0,c:.5,r:1.006},{v:.4,w:1,r:.994,l:6500}]
+};
+const DRUM_RECIPES={
+ drum_kick:[{v:.5,w:3,n:900,s:0,d:.03,p:8,l:3500,h:200},{v:.5,r:.7,w:2,s:.04,d:.3,p:6}],
+ drum_snare:[{v:.5,w:2,n:190,s:0,d:.1,p:6},{v:.4,w:2,n:330,s:0,d:.07,p:5},{v:.4,w:3,n:6000,h:3000,s:.01,d:.12,p:8}],
+ drum_tom:[{v:.4,w:3,n:1200,s:0,d:.03,p:6,l:4000},{v:.4,r:1.5,w:2,s:0,d:.12,p:6}],
+ hihat_closed:[{v:.5,w:0,n:8300,c:.5,s:0,d:.05,p:6,h:6000},{v:.4,w:3,n:12000,h:7000,s:.005,d:.06,p:7}],
+ hihat_open:[{v:.5,w:0,n:8300,c:.5,s:0,d:.3,p:6,h:6000},{v:.4,w:3,n:12000,h:7000,s:.01,d:.3,p:7}],
+ crash:[{v:.4,w:3,n:9000,h:5000,s:.02,d:.9,p:8},{v:.3,w:0,n:5300,c:.4,s:0,d:.5,p:6,h:4000}],
+ ride:[{v:.4,w:0,n:4800,c:.5,s:0,d:.45,p:5,h:3500},{v:.3,w:3,n:11000,h:6000,s:0,d:.3,p:6}],
+ cowbell:[{v:.5,w:0,n:845,c:.5,s:0,d:.18,p:8}]
+};
+function recipeFor(layer,m){
+ if(layer.isDrum){const k=GM_DRUM_NOTE_PRESET[m]||(m<=37?'drum_kick':m<=43?'drum_snare':m<=48?'drum_tom':m<=53?'hihat_closed':m<=55?'crash':'tick');return DRUM_RECIPES[k]||null}
+ return LAYER_RECIPES[layer.presetKey]||null;
+}
 const GM_NAMES_GLOBAL=['Acoustic Grand Piano','Bright Acoustic Piano','Electric Grand Piano','Honky-tonk Piano','Electric Piano 1','Electric Piano 2','Harpsichord','Clavi','Celesta','Glockenspiel','Music Box','Vibraphone','Marimba','Xylophone','Tubular Bells','Dulcimer','Drawbar Organ','Percussive Organ','Rock Organ','Church Organ','Reed Organ','Accordion','Harmonica','Tango Accordion','Nylon String Guitar','Steel String Guitar','Electric Jazz Guitar','Electric Clean Guitar','Electric Muted Guitar','Overdriven Guitar','Distortion Guitar','Guitar Harmonics','Acoustic Bass','Electric Bass (finger)','Electric Bass (pick)','Fretless Bass','Slap Bass 1','Slap Bass 2','Synth Bass 1','Synth Bass 2','Violin','Viola','Cello','Contrabass','Tremolo Strings','Pizzicato Strings','Orchestral Harp','Timpani','String Ensemble 1','String Ensemble 2','Synth Strings 1','Synth Strings 2','Choir Aahs','Voice Oohs','Synth Voice','Orchestra Hit','Trumpet','Trombone','Tuba','Muted Trumpet','French Horn','Brass Section','Synth Brass 1','Synth Brass 2','Soprano Sax','Alto Sax','Tenor Sax','Baritone Sax','Oboe','English Horn','Bassoon','Clarinet','Piccolo','Flute','Recorder','Pan Flute','Blown Bottle','Shakuhachi','Whistle','Ocarina','Lead 1 (square)','Lead 2 (sawtooth)','Lead 3 (calliope)','Lead 4 (chiff)','Lead 5 (charang)','Lead 6 (voice)','Lead 7 (fifths)','Lead 8 (bass+lead)','Pad 1 (new age)','Pad 2 (warm)','Pad 3 (polysynth)','Pad 4 (choir)','Pad 5 (bowed)','Pad 6 (metallic)','Pad 7 (halo)','Pad 8 (sweep)','FX 1 (rain)','FX 2 (soundtrack)','FX 3 (crystal)','FX 4 (atmosphere)','FX 5 (brightness)','FX 6 (goblins)','FX 7 (echoes)','FX 8 (sci-fi)','Sitar','Banjo','Shamisen','Koto','Kalimba','Bagpipe','Fiddle','Shanai','Tinkle Bell','Agogo','Steel Drums','Woodblock','Taiko Drum','Melodic Tom','Synth Drum','Reverse Cymbal','Guitar Fret Noise','Breath Noise','Seashore','Bird Tweet','Telephone Ring','Helicopter','Applause','Gunshot'];
 
 // GM drum channel 9: map MIDI note → drum preset
@@ -2098,7 +2162,7 @@ function buildLevelJSON({events, voiceCount, spacing, vol, atk, wave, title, use
   function soundParams(m){
     if(useExactLength){
       const waveType2 = Math.min(3, Math.max(0, Math.round(wave)));
-      return {volume:vol,waveType:waveType2,envelopeAttack:0.001,envelopeSustain:0.9,envelopeRelease:0.001,
+      return {volume:vol,waveType:waveType2,envelopeAttack:0.001,envelopeSustain:5,envelopeRelease:0.001,
         envelopePunch:0,frequencyBase:(Math.round(midiFreq(m)*100)/100),frequencyLimit:30,
         frequencyRamp:0,frequencyDeltaRamp:0,vibratoStrength:vibratoStr,vibratoSpeed:vibratoSpd,
         pitchJumpMod:0,pitchJumpSpeed:0,dutyCycle:.5,dutyCycleRamp:0,
@@ -2219,13 +2283,14 @@ function buildLevelJSON({events, voiceCount, spacing, vol, atk, wave, title, use
 
     // ── Complexity Saver: one animated trigger per unique pitch ─────────────
   if(useComplexitySaver){
-    const CS_HOLD=0.10, CS_AWAY=2.5, CS_HIT=-0.15;
-    const totalXSpan=Math.max(2,(P-1)*spacing+spacing*2);
+    const CS_HOLD=0.10, CS_AWAY=1.6, CS_HIT=-0.15;
+    const _xs=pitches.map(px),_xMin=Math.min(..._xs),_xMax=Math.max(..._xs);
+    const totalXSpan=(_xMax-_xMin)+1.4,blockCX=(_xMin+_xMax)/2;
     const bigBlockId=BLOCK_ID_BASE;
     const pitchIntervals=mergePitchIntervals(events,useExactLength?0.01:0.02);
 
     nodes.push({objectID:bigBlockId,levelNodeStatic:{
-      shape:1000,position:{x:offsetX,y:offsetY,z:offsetZ},
+      shape:1000,position:{x:blockCX,y:offsetY,z:offsetZ},
       scale:{x:totalXSpan,y:1.2,z:1.2},
       rotation:{x:0,y:0,z:0,w:1},material:blockMaterial,
       isNeon:false,isTransparent:true,isGrabbable:false,
@@ -2390,7 +2455,7 @@ function buildMultiInstrumentJSON({
   offsetX=offsetX||0; offsetY=offsetY||0; offsetZ=offsetZ||0;
 
   const Z_SPACING = 6.0;
-  const AWAY_Z    = 2.5;
+  const AWAY_Z    = 1.6;
   const HIT_Z     = -0.15;
   const HOLD      = 0.10;
 
@@ -2521,6 +2586,10 @@ function buildMultiInstrumentJSON({
     layer.soundIds = new Map();
     layer.pitches.forEach(m => { layer.soundIds.set(m, nextId++); });
   });
+  layerData.forEach(layer => {
+    layer.partIds = new Map();
+    layer.pitches.forEach(m => { layer.partIds.set(m, (recipeFor(layer,m)||[]).map(() => nextId++)); });
+  });
   let voiceBlockIds = [];
   if(useComplexitySaver){
     layerData.forEach(layer => { layer.sensorId = nextId++; });
@@ -2539,7 +2608,7 @@ function buildMultiInstrumentJSON({
   const nodes = [];
 
   // ── Sound-param helpers ─────────────────────────────────────────────────
-  function applyExactLengthRelease(p){ return useExactLength ? {...p, envelopeRelease:0} : p; }
+  function applyExactLengthRelease(p){ return useExactLength ? {...p, envelopeSustain:5, envelopeRelease:0} : p; }
 
   // Get the velocity-averaged volume for a set of events at a given pitch
   function avgVelForPitch(layerEvts, m){
@@ -2613,6 +2682,29 @@ function buildMultiInstrumentJSON({
   }
 
   // ── Sound blocks ─────────────────────────────────────────────────────────
+  function baseParams(layer, m){
+    const p = getSoundParams(layer, m);
+    return recipeFor(layer, m) ? {...p, volume:Math.min(9, p.volume*0.7)} : p;
+  }
+  function partParams(layer, m, r){
+    const b = getSoundParams(layer, m), f = b.frequencyBase;
+    const reg = STRUCK.has(layer.presetKey) ? Math.min(1.8, Math.max(0.45, Math.pow(261.63/f, 0.3))) : 1;
+    const fb = Math.max(28, Math.min(12000, +((r.n!=null ? r.n : f*(r.r||1))).toFixed(2)));
+    return applyExactLengthRelease({
+      ...b,
+      volume:Math.min(9, b.volume*(r.v||0.3)),
+      waveType:(r.w!=null ? r.w : b.waveType),
+      frequencyBase:fb,
+      frequencyLimit:Math.max(1, Math.floor(fb*0.5)),
+      envelopeAttack:(r.a!=null ? r.a : b.envelopeAttack),
+      envelopeSustain:(r.s!=null ? r.s*reg : b.envelopeSustain),
+      envelopeRelease:(r.d!=null ? r.d*reg : b.envelopeRelease),
+      envelopePunch:(r.p!=null ? r.p : b.envelopePunch),
+      dutyCycle:(r.c!=null ? r.c : b.dutyCycle),
+      lowPassFilterFrequency:(r.l!=null ? (r.n!=null ? r.l : Math.min(22000, Math.max(r.l, f*3))) : b.lowPassFilterFrequency),
+      highPassFilterFrequency:(r.h!=null ? r.h : (r.n!=null ? 0 : b.highPassFilterFrequency))
+    });
+  }
   layerData.forEach(layer => {
     const tag = layer.gmName.replace(/[^A-Za-z0-9]/g,'_').slice(0,10);
     layer.pitches.forEach(m => {
@@ -2620,7 +2712,7 @@ function buildMultiInstrumentJSON({
         position:{x:px(m)+(layer.xOff||0), y:2.5+offsetY, z:offsetZ+layer.zOff},
         rotation:{x:0,y:0,z:0,w:1}, scale:{x:1,y:1,z:1},
         startActive:false,
-        parameters:getSoundParams(layer, m),
+        parameters:baseParams(layer, m),
         volume:blockVolume, maxRangeFactor:soundRangeFactor||1000, repeat:useExactLength,
         name:`${tag}_${noteName(m).replace('#','s')}`
       }});
@@ -2628,6 +2720,21 @@ function buildMultiInstrumentJSON({
   });
 
   // ── Per-layer signs (small neon labels at each Z row) ────────────────────
+  layerData.forEach(layer => {
+    const tag = layer.gmName.replace(/[^A-Za-z0-9]/g,'_').slice(0,10);
+    layer.pitches.forEach(m => {
+      const rc = recipeFor(layer, m); if(!rc) return;
+      const ids = layer.partIds.get(m);
+      rc.forEach((r, i) => nodes.push({ objectID:ids[i], levelNodeSound:{
+        position:{x:px(m)+(layer.xOff||0), y:2.5+offsetY, z:offsetZ+layer.zOff},
+        rotation:{x:0,y:0,z:0,w:1}, scale:{x:1,y:1,z:1},
+        startActive:false, parameters:partParams(layer, m, r),
+        volume:blockVolume, maxRangeFactor:soundRangeFactor||1000, repeat:useExactLength,
+        name:`${tag}_${noteName(m).replace('#','s')}_${i+1}`
+      }}));
+    });
+  });
+
   layerData.forEach(layer => {
     const labelNames = layer.names.join(' + ').slice(0,40);
     nodes.push({ levelNodeSign:{
@@ -2656,8 +2763,8 @@ function buildMultiInstrumentJSON({
 
       nodes.push({ objectID:layer.sensorId, levelNodeStatic:{
         shape:1000,
-        position:{x:offsetX+(layer.xOff||0), y:offsetY, z:bz_base},
-        scale:{x:totalXSpan, y:1.2, z:1.2},
+        position:{x:(Math.min(...layer.pitches.map(px))+Math.max(...layer.pitches.map(px)))/2+(layer.xOff||0), y:offsetY, z:bz_base},
+        scale:{x:Math.max(...layer.pitches.map(px))-Math.min(...layer.pitches.map(px))+1.4, y:1.2, z:1.2},
         rotation:{x:0,y:0,z:0,w:1},
         material:blockMaterial||8,
         isNeon:false, isTransparent:true, isGrabbable:false,
@@ -2688,10 +2795,11 @@ function buildMultiInstrumentJSON({
         }
         frames.push({time:songDuration+1, position:{x,y:offsetY,z:AWAY_Z+bz}, rotation:{x:0,y:0,z:0,w:1}});
 
-        const tgts = useExactLength ? [
-          {triggerTargetSound:{objectID:sid,mode:3,repeat:true}},
-          {triggerTargetSound:{objectID:sid,repeat:true},mode:1}
-        ] : [{triggerTargetSound:{objectID:sid,mode:3}}];
+        const _ids = [sid, ...(layer.partIds.get(m)||[])];
+        const tgts = useExactLength ? _ids.flatMap(id => [
+          {triggerTargetSound:{objectID:id,mode:3,repeat:true}},
+          {triggerTargetSound:{objectID:id,repeat:true},mode:1}
+        ]) : _ids.map(id => ({triggerTargetSound:{objectID:id,mode:3}}));
 
         const csTrig = {
           objectID:tid,
@@ -2707,7 +2815,7 @@ function buildMultiInstrumentJSON({
             triggerTargets:tgts
           }
         };
-        if(useExactLength) csTrig.levelNodeTrigger.triggerExitTargets=[{triggerTargetSound:{objectID:sid,mode:0}}];
+        if(useExactLength) csTrig.levelNodeTrigger.triggerExitTargets=_ids.map(id=>({triggerTargetSound:{objectID:id,mode:0}}));
         nodes.push(csTrig);
       });
     });
@@ -2966,7 +3074,8 @@ function calcComplexity(P, D, voiceCount, useComplexitySaver, instrPitchTotal, i
   // instrCount: number of instrument layers
   const eP = instrPitchTotal || P; // effective pitch total
   const eN = instrCount || 1;      // effective instrument count
-  const sounds = (eP + D) * 2;
+  const _lf = (document.getElementById('instrCheck')||{}).checked ? 3.2 : 1;
+  const sounds = Math.round((eP + D) * _lf) * 2;
   let triggers, voiceNodes;
   if(useComplexitySaver){
     // CS: eP animated triggers + eN sensor blocks (one per layer)
